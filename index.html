@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pratiquez votre écriture en français</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Animações e estilos personalizados */
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+            40%, 60% { transform: translate3d(3px, 0, 0); }
+        }
+        .gap-input {
+            width: 120px;
+            transition: all 0.3s ease;
+        }
+        @media (max-width: 640px) {
+            .gap-input { width: 100px; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 font-sans text-slate-800 selection:bg-indigo-200 selection:text-indigo-900">
+
+    <!-- Container Principal -->
+    <main class="bg-white rounded-3xl shadow-xl w-full max-w-3xl overflow-hidden relative border border-slate-100">
+        
+        <!-- ==================== TELA 1: BOAS-VINDAS ==================== -->
+        <div id="screen-welcome" class="p-8 md:p-14 text-center fade-in block relative">
+            
+            <!-- Ícone Decorativo (Torre Eiffel) com gradiente sutil francês -->
+            <div class="w-24 h-24 bg-gradient-to-br from-blue-50 via-white to-red-50 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-slate-100 relative">
+                <span class="text-5xl absolute transform -translate-y-1">🗼</span>
+            </div>
+            
+            <!-- Título Principal -->
+            <h1 class="text-3xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight">
+                Pratiquez votre <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-red-600">écriture</span> en français
+            </h1>
+            
+            <!-- Informações do Curso / Subtítulos -->
+            <div class="flex flex-col items-center gap-3 mb-10">
+                <span class="bg-indigo-100 text-indigo-800 text-sm font-bold px-4 py-1.5 rounded-full uppercase tracking-widest shadow-sm">
+                    ✍️ Activité d'écriture
+                </span>
+                <div class="flex flex-col md:flex-row items-center gap-2 md:gap-4 text-slate-700 font-semibold text-lg mt-2">
+                    <span class="flex items-center gap-2"><span class="text-xl">👨‍🏫</span> Professeur Leonardo</span>
+                    <span class="hidden md:inline text-slate-300">|</span>
+                    <span class="flex items-center gap-2 text-indigo-700"><span class="text-xl">✈️</span> Cours Vers la France</span>
+                </div>
+            </div>
+
+            <!-- Caixa de Instruções (Francês e Português) -->
+            <div class="bg-slate-50 border border-slate-200 rounded-3xl p-6 md:p-8 mb-10 max-w-2xl mx-auto shadow-inner relative">
+                <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-white px-3 py-1 rounded-full shadow-sm border border-slate-100">
+                    <span class="text-2xl">🇫🇷</span>
+                </div>
+                
+                <!-- Texto em Francês -->
+                <p class="text-slate-800 font-medium leading-relaxed text-lg mb-5 mt-2">
+                    Écoutez chaque phrase et complétez les mots manquants. Faites attention à l'orthographe, aux accents et aux combinaisons de lettres.
+                </p>
+                
+                <!-- Divisor -->
+                <div class="w-32 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent mx-auto mb-5"></div>
+                
+                <!-- Tradução em Português -->
+                <p class="text-slate-500 leading-relaxed text-base italic">
+                    Ouça cada frase e complete as palavras que faltam. Preste atenção à ortografia, aos acentos e às combinações de letras.
+                </p>
+            </div>
+
+            <!-- Botão Commencer -->
+            <button onclick="app.startGame()" class="bg-slate-900 hover:bg-indigo-700 text-white font-bold py-4 px-12 rounded-2xl transition-all duration-300 transform hover:-translate-y-1 shadow-xl hover:shadow-indigo-300 focus:outline-none focus:ring-4 focus:ring-indigo-200 text-xl inline-flex items-center gap-3">
+                <span>Commencer</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+            </button>
+            
+        </div>
+
+        <!-- ==================== TELA 2: EXERCÍCIOS ==================== -->
+        <div id="screen-game" class="hidden flex-col h-full fade-in">
+            <!-- Cabeçalho & Progresso -->
+            <div class="px-6 md:px-10 pt-8 pb-4 border-b border-slate-100 bg-white z-10 sticky top-0">
+                <div class="flex justify-between items-center mb-4">
+                    <span id="question-counter" class="text-sm font-bold text-indigo-600 uppercase tracking-widest bg-indigo-50 px-3 py-1 rounded-full">Question 1 / 17</span>
+                    <span id="score-display" class="text-sm font-bold text-slate-400">Score : 0</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden shadow-inner">
+                    <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-indigo-600 h-3 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Área de Conteúdo -->
+            <div class="p-6 md:p-10 flex-grow" id="game-container">
+                <!-- Botão de Áudio -->
+                <div class="flex justify-center mb-10">
+                    <button onclick="app.playAudio()" id="btn-audio" class="group flex items-center justify-center w-24 h-24 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-full transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-indigo-200 shadow-sm relative transform hover:scale-105" title="Écouter la phrase">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        </svg>
+                        <span class="absolute -bottom-8 text-xs font-bold text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider">Écouter</span>
+                    </button>
+                </div>
+
+                <!-- Frase com Lacunas -->
+                <div class="text-center mb-10">
+                    <p id="french-sentence" class="text-2xl md:text-3xl text-slate-800 font-medium leading-loose mb-8">
+                        <!-- Preenchido dinamicamente -->
+                    </p>
+                </div>
+
+                <!-- Tradução -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100 mb-10 text-center shadow-inner">
+                    <p class="text-xs uppercase tracking-widest text-slate-400 font-bold mb-2">Traduction</p>
+                    <p id="portuguese-translation" class="text-slate-600 italic text-lg">
+                        <!-- Preenchido dinamicamente -->
+                    </p>
+                </div>
+
+                <!-- Botão de Ação -->
+                <div class="text-center" id="action-container">
+                    <button id="btn-valider" onclick="app.checkAnswer()" class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-14 rounded-2xl transition-all duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-indigo-300 text-lg flex items-center justify-center mx-auto">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        Valider
+                    </button>
+                </div>
+
+                <!-- Seção de Feedback (Correção) -->
+                <div id="feedback-section" class="hidden mt-8 fade-in">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2">Corrections</h3>
+                    <div id="feedback-items" class="space-y-4">
+                        <!-- Preenchido dinamicamente com as correções de cada palavra -->
+                    </div>
+
+                    <div class="mt-8 text-right">
+                        <button onclick="app.nextQuestion()" class="w-full md:w-auto bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 px-10 rounded-2xl transition-colors focus:outline-none focus:ring-4 focus:ring-slate-300 text-lg flex items-center justify-center md:inline-flex mx-auto md:mx-0">
+                            Question Suivante 
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TELA 3: RESULTADO FINAL ==================== -->
+        <div id="screen-result" class="hidden p-8 md:p-14 text-center fade-in">
+            <h2 class="text-4xl font-extrabold text-slate-900 mb-10">Résultat final</h2>
+            
+            <div class="relative w-48 h-48 mx-auto mb-8">
+                <!-- Circular Progress -->
+                <svg class="w-full h-full transform -rotate-90 drop-shadow-md" viewBox="0 0 36 36">
+                    <path class="text-slate-100" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path id="result-circle" class="text-indigo-600 transition-all duration-1000 ease-out" stroke-dasharray="0, 100" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="final-score-text" class="text-5xl font-extrabold text-slate-800">0</span>
+                    <span class="text-lg text-slate-500 font-bold mt-1">sur 17</span>
+                </div>
+            </div>
+
+            <div class="mb-10">
+                <span id="final-percentage" class="text-2xl font-bold text-indigo-600 bg-indigo-50 px-4 py-2 rounded-xl">0%</span>
+            </div>
+
+            <p id="final-message" class="text-2xl font-medium mb-12 min-h-[4rem] px-4 leading-relaxed">
+                <!-- Preenchido dinamicamente -->
+            </p>
+
+            <button onclick="app.init()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 px-10 rounded-2xl transition-all duration-300 transform hover:-translate-y-1 shadow-lg focus:outline-none focus:ring-4 focus:ring-slate-300 text-lg inline-flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Recommencer
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        const questionsData = [
+            {
+                gapSentence: "Je veux _____ à Paris pour mes vacances. Paris, c'est _____.",
+                answers: ["aller", "beau"],
+                translation: "Eu quero ir para Paris nas minhas férias. Paris é bonita.",
+                explanations: [
+                    "Verbo muito frequente en français.",
+                    "Adjetivo masculino singular que significa 'bonito'."
+                ]
+            },
+            {
+                gapSentence: "J'adore parler le _____ et _____ en France.",
+                answers: ["français", "voyager"],
+                translation: "Eu adoro falar francês e viajar pela França.",
+                explanations: [
+                    "Possui cedilha (ç).",
+                    "Atenção à sequência 'oy'."
+                ]
+            },
+            {
+                gapSentence: "Mon _____ s'appelle Calinou. Il est très _____.",
+                answers: ["chien", "joyeux"],
+                translation: "Meu cachorro se chama Calinou. Ele é muito alegre.",
+                explanations: [
+                    "Contém a combinação 'ien'.",
+                    "Contém a combinação 'eux'."
+                ]
+            },
+            {
+                gapSentence: "Quand je suis _____ moi, j'adore boire du _____.",
+                answers: ["chez", "vin"],
+                translation: "Quando estou em casa, adoro beber vinho.",
+                explanations: [
+                    "Palavra muito comum para indicar a casa de alguém.",
+                    "Contém a combinação nasal 'in'."
+                ]
+            },
+            {
+                gapSentence: "Le _____ mange du _____ à l'hôtel.",
+                answers: ["voyageur", "poulet"],
+                translation: "O viajante come frango no hotel.",
+                explanations: [
+                    "Atenção à sequência 'oy'.",
+                    "Contém a combinação 'ou'."
+                ]
+            },
+            {
+                gapSentence: "Je déteste le _____, je quitte la _____ très tôt.",
+                answers: ["lundi", "maison"],
+                translation: "Eu odeio segunda-feira, saio de casa muito cedo.",
+                explanations: [
+                    "Contém a combinação 'un'.",
+                    "Contém a combinação 'ai'."
+                ]
+            },
+            {
+                gapSentence: "Ma _____ préférée est le _____. Vous _____ ça aussi ?",
+                answers: ["couleur", "bleu", "aimez"],
+                translation: "Minha cor preferida é azul. Você também gosta disso?",
+                explanations: [
+                    "Contém a combinação 'ou'.",
+                    "Contém a combinação 'eu'.",
+                    "Atenção à sequência 'ai'."
+                ]
+            },
+            {
+                gapSentence: "Le _____, j'achète du _____ à la _____.",
+                answers: ["matin", "pain", "boulangerie"],
+                translation: "De manhã, compro pão na padaria.",
+                explanations: [
+                    "Combinação nasal 'in'.",
+                    "Combinação nasal 'ain'.",
+                    "Contém 'ou' e 'erie'."
+                ]
+            },
+            {
+                gapSentence: "J'achète de bonnes _____ pour aller à la _____.",
+                answers: ["chaussures", "montagne"],
+                translation: "Compro bons sapatos para ir à montanha.",
+                explanations: [
+                    "Combinação 'ch'.",
+                    "Combinação 'gn'."
+                ]
+            },
+            {
+                gapSentence: "La _____ de ce plat est _____.",
+                answers: ["saveur", "délicieuse"],
+                translation: "O sabor deste prato é delicioso.",
+                explanations: [
+                    "Combinação 'eu'.",
+                    "Contém acento agudo e a sequência 'ieu'."
+                ]
+            },
+            {
+                gapSentence: "L'_____ est à côté de la _____.",
+                answers: ["enseignant", "voiture"],
+                translation: "O professor está ao lado do carro.",
+                explanations: [
+                    "Combinação nasal 'en'.",
+                    "Combinação 'oi'."
+                ]
+            },
+            {
+                gapSentence: "Je vois un _____ sur le _____ de la mariée.",
+                answers: ["oiseau", "bouquet"],
+                translation: "Eu vejo um pássaro sobre o buquê da noiva.",
+                explanations: [
+                    "Combinação 'oi' e terminação 'eau'.",
+                    "Combinação 'ou'."
+                ]
+            },
+            {
+                gapSentence: "La _____ n'est pas réelle, c'est une _____.",
+                answers: ["fleur", "peinture"],
+                translation: "A flor não é real, é uma pintura.",
+                explanations: [
+                    "Combinação 'eu'.",
+                    "Combinação nasal 'ein'."
+                ]
+            },
+            {
+                gapSentence: "Le _____ est _____ ouvert !",
+                answers: ["restaurant", "enfin"],
+                translation: "O restaurante está finalmente aberto!",
+                explanations: [
+                    "Combinação nasal 'an'.",
+                    "Combinação nasal 'en'."
+                ]
+            },
+            {
+                gapSentence: "Je vais _____ en _____ deux mille euros, c'est _____ !",
+                answers: ["gagner", "moyenne", "magnifique"],
+                translation: "Vou ganhar em média dois mil euros, isso é magnífico!",
+                explanations: [
+                    "Combinação 'gn'.",
+                    "Combinação 'oy'.",
+                    "Combinação 'gn'."
+                ]
+            },
+            {
+                gapSentence: "Chez moi, tout le monde sait _____ français. Même les _____.",
+                answers: ["parler", "enfants"],
+                translation: "Na minha casa, todo mundo sabe falar francês. Até as crianças.",
+                explanations: [
+                    "Verbo muito frequente em francês.",
+                    "Combinação nasal 'en'."
+                ]
+            },
+            {
+                gapSentence: "_____ ! Vous pouvez entrer, il y a du _____ dehors.",
+                answers: ["Bienvenue", "vent"],
+                translation: "Bem-vindo! Você pode entrar, há vento lá fora.",
+                explanations: [
+                    "Atenção à sequência 'ien'.",
+                    "Combinação nasal 'en'."
+                ]
+            }
+        ];
+
+        const app = {
+            currentIndex: 0,
+            score: 0,
+            frenchVoices: [],
+            eventsBound: false,
+
+            init() {
+                this.currentIndex = 0;
+                this.score = 0;
+                this.showScreen('welcome');
+                this.initSpeech();
+                
+                // Lidar com evento "Enter" dentro do container do jogo apenas uma vez
+                if (!this.eventsBound) {
+                    document.getElementById('game-container').addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            if (!document.getElementById('feedback-section').classList.contains('hidden')) {
+                                this.nextQuestion();
+                            } else {
+                                this.checkAnswer();
+                            }
+                        }
+                    });
+                    this.eventsBound = true;
+                }
+            },
+
+            initSpeech() {
+                const populateVoices = () => {
+                    const voices = window.speechSynthesis.getVoices();
+                    this.frenchVoices = voices.filter(v => v.lang.startsWith('fr-FR'))
+                        .concat(voices.filter(v => v.lang.startsWith('fr') && !v.lang.startsWith('fr-FR')));
+                };
+                populateVoices();
+                if (speechSynthesis.onvoiceschanged !== undefined) {
+                    speechSynthesis.onvoiceschanged = populateVoices;
+                }
+            },
+
+            startGame() {
+                this.score = 0;
+                this.currentIndex = 0;
+                this.showScreen('game');
+                this.loadQuestion();
+            },
+
+            loadQuestion() {
+                const q = questionsData[this.currentIndex];
+                const total = questionsData.length;
+
+                // Atualizar Progresso e Cabeçalho
+                document.getElementById('question-counter').textContent = `Question ${this.currentIndex + 1} / ${total}`;
+                document.getElementById('score-display').textContent = `Score : ${this.score}`;
+                document.getElementById('progress-bar').style.width = `${(this.currentIndex / total) * 100}%`;
+
+                // Construir a frase com os inputs
+                let sentenceParts = q.gapSentence.split('_____');
+                let htmlSentence = '';
+                
+                for(let i = 0; i < sentenceParts.length; i++) {
+                    htmlSentence += `<span>${sentenceParts[i]}</span>`;
+                    // Adicionar input se não for a última parte
+                    if (i < sentenceParts.length - 1) {
+                        htmlSentence += `<input type="text" data-index="${i}" autocomplete="off" spellcheck="false" class="gap-input bg-transparent border-b-2 border-slate-300 text-center text-indigo-900 font-bold focus:outline-none focus:border-indigo-600 px-1 mx-1 placeholder-slate-300" placeholder="...">`;
+                    }
+                }
+
+                document.getElementById('french-sentence').innerHTML = htmlSentence;
+                document.getElementById('portuguese-translation').textContent = q.translation;
+
+                // Resetar UI
+                document.getElementById('feedback-section').classList.add('hidden');
+                document.getElementById('btn-valider').classList.remove('hidden');
+                
+                // Focar no primeiro input
+                const firstInput = document.querySelector('.gap-input');
+                if(firstInput) {
+                    setTimeout(() => firstInput.focus(), 100);
+                }
+
+                // Tocar áudio automaticamente com pequeno delay
+                setTimeout(() => this.playAudio(), 400);
+            },
+
+            getFullSentence() {
+                const q = questionsData[this.currentIndex];
+                let sentence = q.gapSentence;
+                q.answers.forEach(ans => {
+                    sentence = sentence.replace('_____', ans);
+                });
+                return sentence;
+            },
+
+            playAudio() {
+                if (!window.speechSynthesis) return;
+                window.speechSynthesis.cancel();
+
+                const fullSentence = this.getFullSentence();
+                const utterance = new SpeechSynthesisUtterance(fullSentence);
+                utterance.rate = 0.85;
+
+                if (this.frenchVoices.length > 0) {
+                    utterance.voice = this.frenchVoices[0];
+                } else {
+                    utterance.lang = 'fr-FR'; 
+                }
+
+                const btn = document.getElementById('btn-audio');
+                btn.classList.add('bg-indigo-200', 'scale-95');
+                
+                utterance.onend = () => btn.classList.remove('bg-indigo-200', 'scale-95');
+                utterance.onerror = () => btn.classList.remove('bg-indigo-200', 'scale-95');
+
+                window.speechSynthesis.speak(utterance);
+            },
+
+            checkAnswer() {
+                const q = questionsData[this.currentIndex];
+                const inputs = document.querySelectorAll('.gap-input');
+                
+                // Verificar se existem inputs vazios
+                let hasEmpty = false;
+                inputs.forEach(input => {
+                    if (input.value.trim() === '') {
+                        input.classList.add('shake', 'border-red-400');
+                        setTimeout(() => input.classList.remove('shake', 'border-red-400'), 400);
+                        hasEmpty = true;
+                    }
+                });
+
+                if (hasEmpty) return; // Obriga a preencher tudo
+
+                // Desabilitar botões e inputs
+                inputs.forEach(input => input.disabled = true);
+                document.getElementById('btn-valider').classList.add('hidden');
+                window.speechSynthesis.cancel(); // Parar áudio se estiver tocando
+
+                let isQuestionTotallyCorrect = true;
+                const feedbackItemsContainer = document.getElementById('feedback-items');
+                feedbackItemsContainer.innerHTML = '';
+
+                // Validar cada lacuna individualmente
+                inputs.forEach((input, index) => {
+                    const userAnswer = input.value.trim().toLowerCase();
+                    const correctAnswer = q.answers[index].trim().toLowerCase();
+                    const explanation = q.explanations[index];
+                    const originalCorrectAnswer = q.answers[index]; // Mantém maiúscula/minúscula original
+                    
+                    let isCorrect = (userAnswer === correctAnswer);
+
+                    if (!isCorrect) isQuestionTotallyCorrect = false;
+
+                    // Estilizar input na frase
+                    if (isCorrect) {
+                        input.classList.replace('border-slate-300', 'border-green-500');
+                        input.classList.replace('text-indigo-900', 'text-green-600');
+                        input.classList.add('bg-green-50', 'rounded-t-md');
+                    } else {
+                        input.classList.replace('border-slate-300', 'border-red-500');
+                        input.classList.replace('text-indigo-900', 'text-red-600');
+                        input.classList.add('bg-red-50', 'rounded-t-md', 'line-through');
+                        
+                        // Adicionar a palavra correta do lado do erro na frase
+                        const correctionSpan = document.createElement('span');
+                        correctionSpan.className = "text-green-600 font-bold ml-1 border-b-2 border-green-500";
+                        correctionSpan.textContent = originalCorrectAnswer;
+                        input.parentNode.insertBefore(correctionSpan, input.nextSibling);
+                    }
+
+                    // Construir card de feedback para esta palavra
+                    const feedbackHTML = `
+                        <div class="p-4 rounded-xl border ${isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}">
+                            <div class="flex items-center gap-2 mb-2">
+                                ${isCorrect 
+                                    ? `<svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                       <span class="text-green-700 font-bold">✅ Bonne réponse !</span>`
+                                    : `<svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                       <span class="text-red-700 font-bold">❌ Réponse incorrecte</span>`
+                                }
+                            </div>
+                            <div class="ml-8 text-slate-700 space-y-1">
+                                <p><span class="font-bold opacity-75 text-sm uppercase tracking-wider">Mot correct :</span> <span class="font-bold text-lg text-slate-900">${originalCorrectAnswer}</span></p>
+                                <p class="text-sm bg-white bg-opacity-60 p-3 rounded-lg border border-white mt-2"><span class="font-bold opacity-75 text-xs uppercase tracking-wider block mb-1">Explication :</span> ${explanation}</p>
+                            </div>
+                        </div>
+                    `;
+                    feedbackItemsContainer.insertAdjacentHTML('beforeend', feedbackHTML);
+                });
+
+                // Se a questão inteira estiver correta, soma no score final
+                if (isQuestionTotallyCorrect) {
+                    this.score++;
+                    document.getElementById('score-display').textContent = `Score : ${this.score}`;
+                }
+
+                // Mostrar seção de feedback
+                const feedbackSection = document.getElementById('feedback-section');
+                feedbackSection.classList.remove('hidden');
+
+                setTimeout(() => {
+                    feedbackSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            },
+
+            nextQuestion() {
+                this.currentIndex++;
+                if (this.currentIndex < questionsData.length) {
+                    this.loadQuestion();
+                } else {
+                    this.showResults();
+                }
+            },
+
+            showResults() {
+                this.showScreen('result');
+                window.speechSynthesis.cancel();
+                
+                const total = questionsData.length;
+                document.getElementById('final-score-text').textContent = this.score;
+                
+                // Animando a barra circular
+                setTimeout(() => {
+                    const percentage = Math.round((this.score / total) * 100);
+                    document.getElementById('result-circle').style.strokeDasharray = `${percentage}, 100`;
+                    document.getElementById('final-percentage').textContent = `${percentage}% de réussite`;
+                    
+                    const circle = document.getElementById('result-circle');
+                    circle.classList.remove('text-indigo-600', 'text-green-500', 'text-yellow-500', 'text-red-500');
+                    if (this.score === total) circle.classList.add('text-green-500');
+                    else if (this.score >= 14) circle.classList.add('text-indigo-500');
+                    else if (this.score >= 10) circle.classList.add('text-yellow-500');
+                    else circle.classList.add('text-red-500');
+                }, 100);
+
+                // Mensagens baseadas na pontuação
+                const msgEl = document.getElementById('final-message');
+                msgEl.classList.remove('text-green-600', 'text-indigo-600', 'text-yellow-600', 'text-red-600');
+
+                if (this.score === 17) {
+                    msgEl.innerHTML = "🎉 Parfait ! Votre orthographe est excellente !";
+                    msgEl.classList.add('text-green-600');
+                } else if (this.score >= 14 && this.score <= 16) {
+                    msgEl.innerHTML = "👏 Très bien ! Continuez à pratiquer.";
+                    msgEl.classList.add('text-indigo-600');
+                } else if (this.score >= 10 && this.score <= 13) {
+                    msgEl.innerHTML = "👍 Bon travail ! Encore un peu d'entraînement et ce sera parfait.";
+                    msgEl.classList.add('text-yellow-600');
+                } else {
+                    msgEl.innerHTML = "💪 Ne vous découragez pas. Continuez à pratiquer et vous progresserez rapidement.";
+                    msgEl.classList.add('text-red-600');
+                }
+            },
+
+            showScreen(screenName) {
+                document.getElementById('screen-welcome').classList.add('hidden');
+                document.getElementById('screen-game').classList.add('hidden');
+                document.getElementById('screen-game').classList.remove('flex');
+                document.getElementById('screen-result').classList.add('hidden');
+
+                if (screenName === 'game') {
+                    document.getElementById('screen-game').classList.remove('hidden');
+                    document.getElementById('screen-game').classList.add('flex');
+                } else {
+                    document.getElementById(`screen-${screenName}`).classList.remove('hidden');
+                }
+            }
+        };
+
+        // Iniciar app quando a página carregar
+        window.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
